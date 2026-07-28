@@ -48,7 +48,7 @@
     <div id="chat-box" class="chat-box flex-1 p-4 sm:p-6 overflow-y-auto space-y-4 bg-slate-50/70">
       <div id="loading" class="flex flex-col items-center justify-center h-full text-slate-400 gap-2">
         <i class="fa-solid fa-circle-notch animate-spin text-2xl text-blue-500"></i>
-        <span class="text-sm">A conectar ao chat...</span>
+        <span id="loading-text" class="text-sm">A conectar ao chat...</span>
       </div>
     </div>
 
@@ -113,7 +113,7 @@
         </div>
 
         <p class="text-xs text-slate-600 leading-relaxed">
-          As tuas chaves personalizadas já estão configuradas. Se quiseres trocar de projeto Firebase no futuro, podes colar o novo objeto abaixo:
+          Configuração do teu projeto Firebase (`projetochat-2ca1b`):
         </p>
 
         <div class="space-y-3">
@@ -147,7 +147,7 @@
     import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // 💡 CONFIGURAÇÃO DO SEU PROJEHO FIREBASE (projetochat-2ca1b):
+    // 💡 CONFIGURAÇÃO DO TEU PROJETO FIREBASE (projetochat-2ca1b):
     const MY_CUSTOM_FIREBASE_CONFIG = {
       apiKey: "AIzaSyDvlHYlzNC0SWcIJYBk9BdrM9u0ULRmRmc",
       authDomain: "projetochat-2ca1b.firebaseapp.com",
@@ -170,12 +170,12 @@
       }
     }
 
-    // 2. Usar a sua chave do Firebase se estiver a rodar fora do Canvas
+    // 2. Usar a tua chave do Firebase se estiveres a rodar fora do Canvas (VS Code / GitHub Pages)
     if (!firebaseConfig && MY_CUSTOM_FIREBASE_CONFIG) {
       firebaseConfig = MY_CUSTOM_FIREBASE_CONFIG;
     }
 
-    // 3. Verificar se existe configuração guardada localmente via modal
+    // 3. Verificar se existe configuração guardada localmente
     if (!firebaseConfig) {
       const savedConfig = localStorage.getItem('user_firebase_config');
       if (savedConfig) {
@@ -187,9 +187,9 @@
       }
     }
 
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'projeto_chat';
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'projetochat-2ca1b';
 
-    // Funções para gerir o Modal de Configuração
+    // Modal de Configuração
     window.toggleConfigModal = function(show) {
       const modal = document.getElementById('config-modal');
       if (modal) {
@@ -216,11 +216,11 @@
         localStorage.setItem('user_firebase_config', JSON.stringify(parsed));
         window.location.reload();
       } catch (err) {
-        alert("Erro ao validar a configuração. Certifica-te de colar o código JSON fornecido pelo Firebase Console.");
+        alert("Erro ao validar a configuração. Certifica-te de colar o código JSON correto.");
       }
     };
 
-    // Inicialização conforme estado das chaves
+    // Inicialização do App
     if (!firebaseConfig) {
       showMissingConfigState();
     } else {
@@ -229,26 +229,7 @@
 
     function showMissingConfigState() {
       updateStatusOffline();
-      const chatBox = document.getElementById('chat-box');
-      if (chatBox) {
-        chatBox.innerHTML = `
-          <div class="flex flex-col items-center justify-center h-full text-slate-700 p-6 gap-4 text-center">
-            <div class="w-16 h-16 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-600 shadow-inner">
-              <i class="fa-solid fa-plug-circle-exclamation text-3xl"></i>
-            </div>
-            <div>
-              <h3 class="font-bold text-lg text-slate-800 mb-1">Chaves do Firebase Necessárias</h3>
-              <p class="text-xs text-slate-500 max-w-md leading-relaxed">
-                Estás a abrir este projeto no VS Code / GitHub Pages. Para o Firestore conectar, insere a chave do teu projeto Firebase.
-              </p>
-            </div>
-            <div class="flex flex-col sm:flex-row gap-2.5 w-full max-w-xs">
-              <button onclick="toggleConfigModal(true)" class="w-full px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow transition flex items-center justify-center gap-2">
-                <i class="fa-solid fa-key"></i> Inserir Chaves Agora
-              </button>
-            </div>
-          </div>`;
-      }
+      showErrorState("Configuração do Firebase ausente. Clica na engrenagem no topo para configurar.");
     }
 
     function initFirebaseApp(config) {
@@ -259,13 +240,16 @@
         db = getFirestore(app);
       } catch (e) {
         console.error("Erro ao inicializar Firebase:", e);
-        showErrorState("Falha ao inicializar o Firebase. Verifica se as chaves introduzidas estão corretas.");
+        showErrorState("Falha ao inicializar o Firebase. Verifica se as chaves estão corretas.");
         return;
       }
 
       let currentUser = null;
 
       const initAuth = async () => {
+        const loadingText = document.getElementById('loading-text');
+        if (loadingText) loadingText.textContent = "Autenticando utilizador...";
+
         try {
           if (isCanvasEnv && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
             await signInWithCustomToken(auth, __initial_auth_token);
@@ -278,7 +262,7 @@
             await signInAnonymously(auth);
           } catch (e2) {
             console.error("Falha de autenticação:", e2);
-            showErrorState("Erro ao autenticar. No Firebase Console, garante que ativaste o acesso 'Anónimo' em Authentication > Sign-in method.");
+            showErrorState("Erro de autenticação no Firebase. Verifica se 'Anónimo' está ativo em Authentication > Métodos de login.");
           }
         }
       };
@@ -289,6 +273,10 @@
         if (user) {
           currentUser = user;
           updateStatusOnline();
+          
+          const loadingText = document.getElementById('loading-text');
+          if (loadingText) loadingText.textContent = "Carregando mensagens...";
+
           loadMessages(db, currentUser);
         } else {
           updateStatusOffline();
@@ -325,14 +313,29 @@
       if (chatBox) {
         chatBox.innerHTML = `
           <div class="flex flex-col items-center justify-center h-full text-amber-600 p-6 gap-3 text-center">
-            <div class="w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center text-amber-500">
+            <div class="w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center text-amber-500 shadow-sm">
               <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
             </div>
-            <p class="font-bold text-slate-700">Atenção ao Conectar</p>
-            <p class="text-xs text-slate-500 max-w-sm">${message}</p>
-            <button onclick="toggleConfigModal(true)" class="mt-2 text-xs text-blue-600 underline font-medium">
-              Alterar chaves do Firebase
-            </button>
+            <p class="font-bold text-slate-800 text-base">Atenção às Regras do Firestore</p>
+            <p class="text-xs text-slate-600 max-w-md leading-relaxed bg-amber-50 p-3 rounded-xl border border-amber-200">${message}</p>
+            <div class="text-[11px] text-slate-500 bg-white p-3 rounded-xl border border-slate-200 text-left w-full max-w-md space-y-1 mt-1 shadow-sm">
+              <p class="font-semibold text-slate-700">Como resolver no Console do Firebase:</p>
+              <ol class="list-decimal pl-4 space-y-1">
+                <li>Acede ao menu <b>Firestore Database</b> > aba <b>Regras</b> (Rules).</li>
+                <li>Substitui as regras existentes por:</li>
+                <li class="font-mono bg-slate-100 p-1.5 rounded text-[10px] text-slate-800">
+                  rules_version = '2';<br>
+                  service cloud.firestore {<br>
+                  &nbsp;&nbsp;match /databases/{database}/documents {<br>
+                  &nbsp;&nbsp;&nbsp;&nbsp;match /{document=**} {<br>
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;allow read, write: if true;<br>
+                  &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                  &nbsp;&nbsp;}<br>
+                  }
+                </li>
+                <li>Clica em <b>Publicar</b> (Publish).</li>
+              </ol>
+            </div>
           </div>`;
       }
     }
@@ -346,6 +349,7 @@
     function loadMessages(db, currentUser) {
       if (!db) return;
 
+      // Caminho flexível para mensagens públicas
       const messagesRef = collection(db, 'artifacts', appId, 'public', 'data', 'messages');
 
       onSnapshot(messagesRef, (snapshot) => {
@@ -397,11 +401,7 @@
         chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: 'smooth' });
       }, (error) => {
         console.error("Erro no Firestore:", error);
-        if (error.code === 'permission-denied') {
-          showErrorState("Permissão negada no Firestore. No Firebase Console do seu projeto 'projetochat-2ca1b', acesse 'Firestore Database' > 'Regras' e defina: allow read, write: if true;");
-        } else {
-          showErrorState("Erro ao carregar mensagens do Firestore: " + error.message);
-        }
+        showErrorState("O Firestore bloqueou a leitura das mensagens. Causa provável: Regras de Segurança no Firebase Console.");
       });
 
       // Lógica de Envio
@@ -414,7 +414,7 @@
 
         if (!text) return;
         if (!currentUser) {
-          showErrorState("Aguarde pela conexão com o servidor...");
+          alert("Conexão em andamento. Aguarde um segundo antes de enviar.");
           return;
         }
 
@@ -429,7 +429,7 @@
           messageInput.value = ''; 
         } catch (err) {
           console.error("Erro ao enviar mensagem:", err);
-          showErrorState("Erro ao guardar mensagem no Firestore: " + err.message);
+          showErrorState("Erro ao salvar mensagem: " + err.message + ". Verifica as Regras do Firestore no Firebase Console.");
         }
       };
     }
