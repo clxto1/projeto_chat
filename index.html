@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Meu Chat em Tempo Real</title>
   
-  <!-- ÍCONE DA ABA (FAVICON) - Nuvem de conversa (SVG inline via Data URL) -->
+  <!-- ÍCONE DA ABA (FAVICON) - Nuvem de conversa -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232563eb'><path d='M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z'/></svg>">
 
   <!-- Tailwind CSS para Estilização Moderna -->
@@ -15,21 +15,21 @@
 </head>
 <body class="bg-gradient-to-br from-blue-50 via-slate-100 to-indigo-100 font-sans min-h-screen flex items-center justify-center p-2 sm:p-4 md:p-6">
 
-  <!-- CAIXA PRINCIPAL DO CHAT (Aumentada na largura e altura) -->
-  <div class="chat-container bg-white w-full max-w-3xl rounded-3xl shadow-2xl flex flex-col h-[94vh] overflow-hidden border border-slate-200/80 backdrop-blur-sm">
+  <!-- CAIXA PRINCIPAL DO CHAT -->
+  <div class="chat-container bg-white w-full max-w-3xl rounded-3xl shadow-2xl flex flex-col h-[94vh] overflow-hidden border border-slate-200/80 backdrop-blur-sm relative">
     
-    <!-- CABEÇALHO COM TÍTULO E ÍCONES ENFEITADOS -->
+    <!-- CABEÇALHO COM TÍTULO E ÍCONES -->
     <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white p-4 sm:p-5 flex items-center justify-between shadow-lg">
       <div class="flex items-center gap-3">
-        <!-- Ícone de Nuvem com Efeito -->
+        <!-- Ícone de Nuvem -->
         <div class="w-11 h-11 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-md shadow-inner">
           <i class="fa-solid font-bold fa-cloud text-2xl text-white"></i>
         </div>
         <div>
           <h2 class="text-xl sm:text-2xl font-bold leading-tight flex items-center gap-2">
             Chat da Turma
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-400/20 text-emerald-200 border border-emerald-400/30">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span> Online
+            <span id="status-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-400/20 text-amber-200 border border-amber-400/30">
+              <span id="status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 mr-1.5 animate-pulse"></span> <span id="status-text">A Conectar...</span>
             </span>
           </h2>
           <p class="text-xs text-blue-100/90">Conectado em tempo real com Cloud Firestore</p>
@@ -37,13 +37,10 @@
       </div>
 
       <!-- Ícones Decorativos no Cabeçalho -->
-      <div class="hidden sm:flex items-center gap-2 text-white/80">
-        <div class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition cursor-pointer">
-          <i class="fa-solid fa-users text-sm"></i>
-        </div>
-        <div class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition cursor-pointer">
-          <i class="fa-solid fa-circle-info text-sm"></i>
-        </div>
+      <div class="flex items-center gap-2 text-white/80">
+        <button id="config-btn" onclick="toggleConfigModal(true)" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition cursor-pointer" title="Configurar Firebase">
+          <i class="fa-solid fa-gear text-sm"></i>
+        </button>
       </div>
     </div>
 
@@ -51,11 +48,11 @@
     <div id="chat-box" class="chat-box flex-1 p-4 sm:p-6 overflow-y-auto space-y-4 bg-slate-50/70">
       <div id="loading" class="flex flex-col items-center justify-center h-full text-slate-400 gap-2">
         <i class="fa-solid fa-circle-notch animate-spin text-2xl text-blue-500"></i>
-        <span class="text-sm">Conectando ao chat...</span>
+        <span class="text-sm">A conectar ao chat...</span>
       </div>
     </div>
 
-    <!-- REAÇÕES RÁPIDAS COM EMOJIS (ENFEITE) -->
+    <!-- REAÇÕES RÁPIDAS COM EMOJIS -->
     <div class="px-4 py-2 bg-slate-100/80 border-t border-slate-200/60 flex items-center gap-1.5 overflow-x-auto text-sm">
       <span class="text-xs text-slate-400 font-medium mr-1">Rápido:</span>
       <button onclick="addEmoji('👍')" class="px-2 py-1 bg-white hover:bg-blue-50 border border-slate-200 rounded-lg transition active:scale-95 text-xs shadow-sm">👍</button>
@@ -68,13 +65,13 @@
 
     <!-- ÁREA DE ENTRADA (INPUTS E BOTÃO) -->
     <div class="input-area p-3 sm:p-4 bg-white border-t border-slate-200/80 flex flex-col gap-2.5">
-      <!-- Campo para o nome do usuário -->
+      <!-- Campo para o nome do utilizador -->
       <div class="relative">
         <i class="fa-solid fa-user text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-xs"></i>
         <input 
           type="text" 
           id="username" 
-          placeholder="Seu nome ou apelido..." 
+          placeholder="O teu nome ou alcunha..." 
           class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:bg-white focus:border-blue-500 transition shadow-inner"
         />
       </div>
@@ -85,7 +82,7 @@
           <input 
             type="text" 
             id="message" 
-            placeholder="Digite sua mensagem..." 
+            placeholder="Escreve a tua mensagem..." 
             class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:bg-white focus:border-blue-500 transition shadow-inner"
             onkeypress="if(event.key === 'Enter') sendMessage()"
           />
@@ -103,67 +100,252 @@
       </div>
     </div>
 
+    <!-- MODAL DE CONFIGURAÇÃO DO FIREBASE -->
+    <div id="config-modal" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto border border-slate-100">
+        <div class="flex justify-between items-center border-b pb-3 border-slate-100">
+          <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-fire text-amber-500"></i> Configurar Chaves do Firebase
+          </h3>
+          <button onclick="toggleConfigModal(false)" class="text-slate-400 hover:text-slate-600 p-1">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-600 leading-relaxed">
+          As tuas chaves personalizadas já estão configuradas. Se quiseres trocar de projeto Firebase no futuro, podes colar o novo objeto abaixo:
+        </p>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Objeto firebaseConfig:</label>
+            <textarea 
+              id="config-json-input" 
+              rows="6" 
+              placeholder='{\n  "apiKey": "AIzaSy...",\n  "authDomain": "meu-app.firebaseapp.com",\n  "projectId": "meu-app",\n  "storageBucket": "meu-app.appspot.com",\n  "messagingSenderId": "123456789",\n  "appId": "1:123456789:web:abc123"\n}'
+              class="w-full text-xs font-mono p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button onclick="toggleConfigModal(false)" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition">
+            Cancelar
+          </button>
+          <button onclick="saveCustomConfig()" class="px-4 py-2 text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition shadow">
+            Guardar Configuração
+          </button>
+        </div>
+      </div>
+    </div>
+
   </div>
 
-  <!-- FIREBASE MODULAR (V11+) -->
+  <!-- FIREBASE SDK v11 (MODULAR) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // Configuração do Firebase
-    const firebaseConfig = typeof __firebase_config !== 'undefined' 
-      ? JSON.parse(__firebase_config) 
-      : { apiKey: "demo", authDomain: "demo", projectId: "demo" };
-
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'chat-turma-app';
-
-    // Inicialização do Firebase
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    let currentUser = null;
-
-    // Função de utilidade para adicionar emojis rápido
-    window.addEmoji = function(emoji) {
-      const messageInput = document.getElementById('message');
-      messageInput.value += emoji;
-      messageInput.focus();
+    // 💡 CONFIGURAÇÃO DO SEU PROJEHO FIREBASE (projetochat-2ca1b):
+    const MY_CUSTOM_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDvlHYlzNC0SWcIJYBk9BdrM9u0ULRmRmc",
+      authDomain: "projetochat-2ca1b.firebaseapp.com",
+      projectId: "projetochat-2ca1b",
+      storageBucket: "projetochat-2ca1b.firebasestorage.app",
+      messagingSenderId: "218832124382",
+      appId: "1:218832124382:web:1e9bf84e6b0ba3f244454f"
     };
 
-    // Autenticação
-    const initAuth = async () => {
+    let firebaseConfig = null;
+    let isCanvasEnv = false;
+
+    // 1. Verificar ambiente do Canvas
+    if (typeof __firebase_config !== 'undefined' && __firebase_config) {
       try {
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
+        firebaseConfig = JSON.parse(__firebase_config);
+        isCanvasEnv = true;
+      } catch (e) {
+        console.error("Erro ao analisar __firebase_config:", e);
+      }
+    }
+
+    // 2. Usar a sua chave do Firebase se estiver a rodar fora do Canvas
+    if (!firebaseConfig && MY_CUSTOM_FIREBASE_CONFIG) {
+      firebaseConfig = MY_CUSTOM_FIREBASE_CONFIG;
+    }
+
+    // 3. Verificar se existe configuração guardada localmente via modal
+    if (!firebaseConfig) {
+      const savedConfig = localStorage.getItem('user_firebase_config');
+      if (savedConfig) {
+        try {
+          firebaseConfig = JSON.parse(savedConfig);
+        } catch (e) {
+          localStorage.removeItem('user_firebase_config');
         }
-      } catch (err) {
-        console.error("Erro na autenticação:", err);
+      }
+    }
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'projeto_chat';
+
+    // Funções para gerir o Modal de Configuração
+    window.toggleConfigModal = function(show) {
+      const modal = document.getElementById('config-modal');
+      if (modal) {
+        if (show) modal.classList.remove('hidden');
+        else modal.classList.add('hidden');
       }
     };
 
-    initAuth();
+    window.saveCustomConfig = function() {
+      const input = document.getElementById('config-json-input');
+      if (!input || !input.value.trim()) return;
 
-    // Observar estado da autenticação e carregar mensagens
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        currentUser = user;
-        loadMessages();
+      try {
+        let text = input.value.trim();
+        if (!text.startsWith('{')) text = '{' + text + '}';
+        const jsonFormatted = text.replace(/(['"])?([a-zA-Z0-9_]+)(['"])?:/g, '"$2":').replace(/'/g, '"');
+        const parsed = JSON.parse(jsonFormatted);
+
+        if (!parsed.apiKey || !parsed.projectId) {
+          alert("A configuração necessita de conter pelo menos 'apiKey' e 'projectId'.");
+          return;
+        }
+
+        localStorage.setItem('user_firebase_config', JSON.stringify(parsed));
+        window.location.reload();
+      } catch (err) {
+        alert("Erro ao validar a configuração. Certifica-te de colar o código JSON fornecido pelo Firebase Console.");
       }
-    });
+    };
 
-    // Função para formatar horário da mensagem
+    // Inicialização conforme estado das chaves
+    if (!firebaseConfig) {
+      showMissingConfigState();
+    } else {
+      initFirebaseApp(firebaseConfig);
+    }
+
+    function showMissingConfigState() {
+      updateStatusOffline();
+      const chatBox = document.getElementById('chat-box');
+      if (chatBox) {
+        chatBox.innerHTML = `
+          <div class="flex flex-col items-center justify-center h-full text-slate-700 p-6 gap-4 text-center">
+            <div class="w-16 h-16 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-600 shadow-inner">
+              <i class="fa-solid fa-plug-circle-exclamation text-3xl"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-lg text-slate-800 mb-1">Chaves do Firebase Necessárias</h3>
+              <p class="text-xs text-slate-500 max-w-md leading-relaxed">
+                Estás a abrir este projeto no VS Code / GitHub Pages. Para o Firestore conectar, insere a chave do teu projeto Firebase.
+              </p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5 w-full max-w-xs">
+              <button onclick="toggleConfigModal(true)" class="w-full px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-key"></i> Inserir Chaves Agora
+              </button>
+            </div>
+          </div>`;
+      }
+    }
+
+    function initFirebaseApp(config) {
+      let app, auth, db;
+      try {
+        app = initializeApp(config);
+        auth = getAuth(app);
+        db = getFirestore(app);
+      } catch (e) {
+        console.error("Erro ao inicializar Firebase:", e);
+        showErrorState("Falha ao inicializar o Firebase. Verifica se as chaves introduzidas estão corretas.");
+        return;
+      }
+
+      let currentUser = null;
+
+      const initAuth = async () => {
+        try {
+          if (isCanvasEnv && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+        } catch (err) {
+          console.warn("Erro na autenticação primária:", err);
+          try {
+            await signInAnonymously(auth);
+          } catch (e2) {
+            console.error("Falha de autenticação:", e2);
+            showErrorState("Erro ao autenticar. No Firebase Console, garante que ativaste o acesso 'Anónimo' em Authentication > Sign-in method.");
+          }
+        }
+      };
+
+      initAuth();
+
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          currentUser = user;
+          updateStatusOnline();
+          loadMessages(db, currentUser);
+        } else {
+          updateStatusOffline();
+        }
+      });
+    }
+
+    function updateStatusOnline() {
+      const badge = document.getElementById('status-badge');
+      const dot = document.getElementById('status-dot');
+      const text = document.getElementById('status-text');
+      
+      if (badge && dot && text) {
+        badge.className = "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-400/20 text-emerald-200 border border-emerald-400/30";
+        dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse";
+        text.textContent = "Online";
+      }
+    }
+
+    function updateStatusOffline() {
+      const badge = document.getElementById('status-badge');
+      const dot = document.getElementById('status-dot');
+      const text = document.getElementById('status-text');
+      
+      if (badge && dot && text) {
+        badge.className = "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-rose-400/20 text-rose-200 border border-rose-400/30";
+        dot.className = "w-1.5 h-1.5 rounded-full bg-rose-400 mr-1.5";
+        text.textContent = "Offline";
+      }
+    }
+
+    function showErrorState(message) {
+      const chatBox = document.getElementById('chat-box');
+      if (chatBox) {
+        chatBox.innerHTML = `
+          <div class="flex flex-col items-center justify-center h-full text-amber-600 p-6 gap-3 text-center">
+            <div class="w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center text-amber-500">
+              <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+            </div>
+            <p class="font-bold text-slate-700">Atenção ao Conectar</p>
+            <p class="text-xs text-slate-500 max-w-sm">${message}</p>
+            <button onclick="toggleConfigModal(true)" class="mt-2 text-xs text-blue-600 underline font-medium">
+              Alterar chaves do Firebase
+            </button>
+          </div>`;
+      }
+    }
+
     function formatTime(timestamp) {
       if (!timestamp) return '';
       const date = new Date(timestamp);
       return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
 
-    // Função para carregar mensagens em tempo real
-    function loadMessages() {
+    function loadMessages(db, currentUser) {
+      if (!db) return;
+
       const messagesRef = collection(db, 'artifacts', appId, 'public', 'data', 'messages');
 
       onSnapshot(messagesRef, (snapshot) => {
@@ -184,7 +366,7 @@
                 <i class="fa-solid fa-comments text-2xl"></i>
               </div>
               <p class="font-medium text-slate-600">Nenhuma mensagem ainda</p>
-              <p class="text-xs text-slate-400">Seja o primeiro a enviar uma mensagem na conversa!</p>
+              <p class="text-xs text-slate-400">Sê o primeiro a enviar uma mensagem na conversa!</p>
             </div>`;
           return;
         }
@@ -193,11 +375,11 @@
           const isMe = currentUser && msg.senderId === currentUser.uid;
           
           const msgElement = document.createElement('div');
-          msgElement.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'} animate-fade-in`;
+          msgElement.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'}`;
 
           const nameTag = document.createElement('span');
           nameTag.className = 'text-[11px] text-slate-500 mb-1 px-1 font-semibold flex items-center gap-1.5';
-          nameTag.innerHTML = `<span>${msg.username || 'Anônimo'}</span> ${msg.createdAt ? `<span class="text-[10px] text-slate-400 font-normal">• ${formatTime(msg.createdAt)}</span>` : ''}`;
+          nameTag.innerHTML = `<span>${msg.username || 'Anónimo'}</span> ${msg.createdAt ? `<span class="text-[10px] text-slate-400 font-normal">• ${formatTime(msg.createdAt)}</span>` : ''}`;
 
           const bubble = document.createElement('div');
           bubble.className = `max-w-[85%] rounded-2xl px-4 py-2.5 text-sm shadow-sm transition-all ${
@@ -212,37 +394,52 @@
           chatBox.appendChild(msgElement);
         });
 
-        // Rola suavemente para a última mensagem
         chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: 'smooth' });
       }, (error) => {
-        console.error("Erro ao carregar mensagens:", error);
+        console.error("Erro no Firestore:", error);
+        if (error.code === 'permission-denied') {
+          showErrorState("Permissão negada no Firestore. No Firebase Console do seu projeto 'projetochat-2ca1b', acesse 'Firestore Database' > 'Regras' e defina: allow read, write: if true;");
+        } else {
+          showErrorState("Erro ao carregar mensagens do Firestore: " + error.message);
+        }
       });
+
+      // Lógica de Envio
+      window.sendMessage = async function() {
+        const usernameInput = document.getElementById('username');
+        const messageInput = document.getElementById('message');
+
+        const username = usernameInput.value.trim() || 'Anónimo';
+        const text = messageInput.value.trim();
+
+        if (!text) return;
+        if (!currentUser) {
+          showErrorState("Aguarde pela conexão com o servidor...");
+          return;
+        }
+
+        try {
+          await addDoc(messagesRef, {
+            username: username,
+            text: text,
+            senderId: currentUser.uid,
+            createdAt: Date.now()
+          });
+
+          messageInput.value = ''; 
+        } catch (err) {
+          console.error("Erro ao enviar mensagem:", err);
+          showErrorState("Erro ao guardar mensagem no Firestore: " + err.message);
+        }
+      };
     }
 
-    // Função para enviar mensagem
-    window.sendMessage = async function() {
-      const usernameInput = document.getElementById('username');
+    // Emoji Helper
+    window.addEmoji = function(emoji) {
       const messageInput = document.getElementById('message');
-
-      const username = usernameInput.value.trim() || 'Anônimo';
-      const text = messageInput.value.trim();
-
-      if (!text) return;
-      if (!currentUser) return;
-
-      try {
-        const messagesRef = collection(db, 'artifacts', appId, 'public', 'data', 'messages');
-        
-        await addDoc(messagesRef, {
-          username: username,
-          text: text,
-          senderId: currentUser.uid,
-          createdAt: Date.now()
-        });
-
-        messageInput.value = ''; 
-      } catch (err) {
-        console.error("Erro ao enviar mensagem:", err);
+      if (messageInput) {
+        messageInput.value += emoji;
+        messageInput.focus();
       }
     };
   </script>
