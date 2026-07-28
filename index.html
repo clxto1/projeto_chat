@@ -1,48 +1,250 @@
-<!DOCTYPE html> <!-- Declara que o documento é um arquivo HTML5 -->
-<html lang="pt-BR"> <!-- Define a linguagem principal da página como Português do Brasil -->
-<head> <!-- Início do cabeçalho da página (contém metadados e links externos) -->
-  <meta charset="UTF-8"> <!-- Define a codificação de caracteres como UTF-8 para aceitar acentos e ç -->
-  <title>Meu Chat em Tempo Real</title> <!-- Define o título que aparece na aba do navegador -->
-  <!-- Conectando nosso arquivo de estilo CSS --> <!-- Comentário descritivo -->
-  <link rel="stylesheet" href="./style.css"> <!-- Importa a folha de estilo CSS externa chamada style.css -->
-</head> <!-- Fim do cabeçalho da página -->
-<body> <!-- Início do corpo do documento (conteúdo visível para o usuário) -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meu Chat em Tempo Real</title>
+  
+  <!-- ÍCONE DA ABA (FAVICON) - Nuvem de conversa (SVG inline via Data URL) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232563eb'><path d='M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z'/></svg>">
 
+  <!-- Tailwind CSS para Estilização Moderna -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome para Ícones -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-slate-100 to-indigo-100 font-sans min-h-screen flex items-center justify-center p-2 sm:p-4 md:p-6">
 
-  <!-- CAIXA PRINCIPAL DO CHAT --> <!-- Comentário estrutural -->
-  <div class="chat-container"> <!-- Div principal que envolve todos os elementos do chat para centralização e layout -->
-   
-    <!-- CABEÇALHO COM TÍTULO --> <!-- Comentário estrutural -->
-    <h2>💬 Chat da Turma</h2> <!-- Título secundário do chat com um emoji decorativo -->
+  <!-- CAIXA PRINCIPAL DO CHAT (Aumentada na largura e altura) -->
+  <div class="chat-container bg-white w-full max-w-3xl rounded-3xl shadow-2xl flex flex-col h-[94vh] overflow-hidden border border-slate-200/80 backdrop-blur-sm">
+    
+    <!-- CABEÇALHO COM TÍTULO E ÍCONES ENFEITADOS -->
+    <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white p-4 sm:p-5 flex items-center justify-between shadow-lg">
+      <div class="flex items-center gap-3">
+        <!-- Ícone de Nuvem com Efeito -->
+        <div class="w-11 h-11 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-md shadow-inner">
+          <i class="fa-solid font-bold fa-cloud text-2xl text-white"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold leading-tight flex items-center gap-2">
+            Chat da Turma
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-400/20 text-emerald-200 border border-emerald-400/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span> Online
+            </span>
+          </h2>
+          <p class="text-xs text-blue-100/90">Conectado em tempo real com Cloud Firestore</p>
+        </div>
+      </div>
 
+      <!-- Ícones Decorativos no Cabeçalho -->
+      <div class="hidden sm:flex items-center gap-2 text-white/80">
+        <div class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition cursor-pointer">
+          <i class="fa-solid fa-users text-sm"></i>
+        </div>
+        <div class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition cursor-pointer">
+          <i class="fa-solid fa-circle-info text-sm"></i>
+        </div>
+      </div>
+    </div>
 
-    <!-- ÁREA ONDE AS MENSAGENS VÃO APARECER --> <!-- Comentário estrutural -->
-    <div id="chat-box" class="chat-box"></div> <!-- Conteiner vazio com ID e classe onde o JS inserirá as mensagens recebidas -->
+    <!-- ÁREA ONDE AS MENSAGENS VÃO APARECER -->
+    <div id="chat-box" class="chat-box flex-1 p-4 sm:p-6 overflow-y-auto space-y-4 bg-slate-50/70">
+      <div id="loading" class="flex flex-col items-center justify-center h-full text-slate-400 gap-2">
+        <i class="fa-solid fa-circle-notch animate-spin text-2xl text-blue-500"></i>
+        <span class="text-sm">Conectando ao chat...</span>
+      </div>
+    </div>
 
+    <!-- REAÇÕES RÁPIDAS COM EMOJIS (ENFEITE) -->
+    <div class="px-4 py-2 bg-slate-100/80 border-t border-slate-200/60 flex items-center gap-1.5 overflow-x-auto text-sm">
+      <span class="text-xs text-slate-400 font-medium mr-1">Rápido:</span>
+      <button onclick="addEmoji('👍')" class="px-2 py-1 bg-white hover:bg-blue-50 border border-slate-200 rounded-lg transition active:scale-95 text-xs shadow-sm">👍</button>
+      <button onclick="addEmoji('❤️')" class="px-2 py-1 bg-white hover:bg-blue-50 border border-slate-200 rounded-lg transition active:scale-95 text-xs shadow-sm">❤️</button>
+      <button onclick="addEmoji('😂')" class="px-2 py-1 bg-white hover:bg-blue-50 border border-slate-200 rounded-lg transition active:scale-95 text-xs shadow-sm">😂</button>
+      <button onclick="addEmoji('🎉')" class="px-2 py-1 bg-white hover:bg-blue-50 border border-slate-200 rounded-lg transition active:scale-95 text-xs shadow-sm">🎉</button>
+      <button onclick="addEmoji('🔥')" class="px-2 py-1 bg-white hover:bg-blue-50 border border-slate-200 rounded-lg transition active:scale-95 text-xs shadow-sm">🔥</button>
+      <button onclick="addEmoji('🚀')" class="px-2 py-1 bg-white hover:bg-blue-50 border border-slate-200 rounded-lg transition active:scale-95 text-xs shadow-sm">🚀</button>
+    </div>
 
-    <!-- ÁREA DE ENTRADA (INPUTS E BOTÃO) --> <!-- Comentário estrutural -->
-    <div class="input-area"> <!-- Div receptora dos campos de texto e botão -->
-      <!-- Campo para o nome do usuário --> <!-- Comentário orientativo -->
-      <input type="text" id="username" placeholder="Seu nome..." /> <!-- Campo de texto de linha única para digitar o nome -->
-     
-      <!-- Campo para a mensagem --> <!-- Comentário orientativo -->
-      <input type="text" id="message" placeholder="Digite sua mensagem..." /> <!-- Campo de texto para digitar o conteúdo da mensagem -->
-     
-      <!-- Botão para enviar --> <!-- Comentário orientativo -->
-      <button id="send-btn">Enviar</button> <!-- Botão clicável para realizar o envio da mensagem -->
-    </div> <!-- Fim da área de entrada -->
+    <!-- ÁREA DE ENTRADA (INPUTS E BOTÃO) -->
+    <div class="input-area p-3 sm:p-4 bg-white border-t border-slate-200/80 flex flex-col gap-2.5">
+      <!-- Campo para o nome do usuário -->
+      <div class="relative">
+        <i class="fa-solid fa-user text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-xs"></i>
+        <input 
+          type="text" 
+          id="username" 
+          placeholder="Seu nome ou apelido..." 
+          class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:bg-white focus:border-blue-500 transition shadow-inner"
+        />
+      </div>
+      
+      <div class="flex gap-2">
+        <!-- Campo para a mensagem -->
+        <div class="relative flex-1">
+          <input 
+            type="text" 
+            id="message" 
+            placeholder="Digite sua mensagem..." 
+            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:bg-white focus:border-blue-500 transition shadow-inner"
+            onkeypress="if(event.key === 'Enter') sendMessage()"
+          />
+        </div>
+        
+        <!-- Botão para enviar -->
+        <button 
+          id="send-btn"
+          onclick="sendMessage()"
+          class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium px-5 py-2.5 rounded-xl text-sm transition shadow-md hover:shadow-lg flex items-center justify-center gap-2 active:scale-95 group"
+        >
+          <span>Enviar</span>
+          <i class="fa-solid fa-paper-plane text-xs group-hover:translate-x-0.5 transition-transform"></i>
+        </button>
+      </div>
+    </div>
 
+  </div>
 
-  </div> <!-- Fim do container principal do chat -->
+  <!-- FIREBASE MODULAR (V11+) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+    // Configuração do Firebase
+    const firebaseConfig = typeof __firebase_config !== 'undefined' 
+      ? JSON.parse(__firebase_config) 
+      : { apiKey: "demo", authDomain: "demo", projectId: "demo" };
 
-  <!-- IMPORTANDO O FIREBASE (VERSÃO V8 COMPATÍVEL VIA CDN) --> <!-- Comentário sobre a biblioteca externa -->
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script> <!-- Carrega o núcleo básico do Firebase SDK -->
- 
-  <!-- ⚠️ BIBLIOTECA DO FIRESTORE (Substituiu a do Realtime Database) --> <!-- Comentário de alerta sobre o módulo utilizado -->
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script> <!-- Carrega a biblioteca específica do banco Cloud Firestore -->
- 
-  <!-- CONECTANDO NOSSO SCRIPT JAVASCRIPT --> <!-- Comentário orientativo -->
-  <script src="./app.js"></script> <!-- Importa o script JavaScript personalizado com a lógica da aplicação -->
-</body> <!-- Fim do corpo do documento -->
-</html> <!-- Fim do documento HTML -->
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'chat-turma-app';
+
+    // Inicialização do Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+
+    // Função de utilidade para adicionar emojis rápido
+    window.addEmoji = function(emoji) {
+      const messageInput = document.getElementById('message');
+      messageInput.value += emoji;
+      messageInput.focus();
+    };
+
+    // Autenticação
+    const initAuth = async () => {
+      try {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+      } catch (err) {
+        console.error("Erro na autenticação:", err);
+      }
+    };
+
+    initAuth();
+
+    // Observar estado da autenticação e carregar mensagens
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentUser = user;
+        loadMessages();
+      }
+    });
+
+    // Função para formatar horário da mensagem
+    function formatTime(timestamp) {
+      if (!timestamp) return '';
+      const date = new Date(timestamp);
+      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    // Função para carregar mensagens em tempo real
+    function loadMessages() {
+      const messagesRef = collection(db, 'artifacts', appId, 'public', 'data', 'messages');
+
+      onSnapshot(messagesRef, (snapshot) => {
+        const chatBox = document.getElementById('chat-box');
+        chatBox.innerHTML = ''; 
+
+        let messages = [];
+        snapshot.forEach((doc) => {
+          messages.push({ id: doc.id, ...doc.data() });
+        });
+
+        messages.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+        if (messages.length === 0) {
+          chatBox.innerHTML = `
+            <div class="flex flex-col items-center justify-center h-full text-slate-400 py-12 gap-2">
+              <div class="w-16 h-16 rounded-full bg-blue-50 flex items-center justify-center text-blue-500 mb-2">
+                <i class="fa-solid fa-comments text-2xl"></i>
+              </div>
+              <p class="font-medium text-slate-600">Nenhuma mensagem ainda</p>
+              <p class="text-xs text-slate-400">Seja o primeiro a enviar uma mensagem na conversa!</p>
+            </div>`;
+          return;
+        }
+
+        messages.forEach((msg) => {
+          const isMe = currentUser && msg.senderId === currentUser.uid;
+          
+          const msgElement = document.createElement('div');
+          msgElement.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'} animate-fade-in`;
+
+          const nameTag = document.createElement('span');
+          nameTag.className = 'text-[11px] text-slate-500 mb-1 px-1 font-semibold flex items-center gap-1.5';
+          nameTag.innerHTML = `<span>${msg.username || 'Anônimo'}</span> ${msg.createdAt ? `<span class="text-[10px] text-slate-400 font-normal">• ${formatTime(msg.createdAt)}</span>` : ''}`;
+
+          const bubble = document.createElement('div');
+          bubble.className = `max-w-[85%] rounded-2xl px-4 py-2.5 text-sm shadow-sm transition-all ${
+            isMe 
+              ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-br-xs' 
+              : 'bg-white text-slate-800 border border-slate-200/80 rounded-bl-xs shadow-slate-100'
+          }`;
+          bubble.textContent = msg.text;
+
+          msgElement.appendChild(nameTag);
+          msgElement.appendChild(bubble);
+          chatBox.appendChild(msgElement);
+        });
+
+        // Rola suavemente para a última mensagem
+        chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: 'smooth' });
+      }, (error) => {
+        console.error("Erro ao carregar mensagens:", error);
+      });
+    }
+
+    // Função para enviar mensagem
+    window.sendMessage = async function() {
+      const usernameInput = document.getElementById('username');
+      const messageInput = document.getElementById('message');
+
+      const username = usernameInput.value.trim() || 'Anônimo';
+      const text = messageInput.value.trim();
+
+      if (!text) return;
+      if (!currentUser) return;
+
+      try {
+        const messagesRef = collection(db, 'artifacts', appId, 'public', 'data', 'messages');
+        
+        await addDoc(messagesRef, {
+          username: username,
+          text: text,
+          senderId: currentUser.uid,
+          createdAt: Date.now()
+        });
+
+        messageInput.value = ''; 
+      } catch (err) {
+        console.error("Erro ao enviar mensagem:", err);
+      }
+    };
+  </script>
+</body>
+</html>
